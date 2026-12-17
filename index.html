@@ -1278,7 +1278,6 @@
 </div>
 
 <iframe name="submit-sink" id="submit-sink" style="display:none" title=""></iframe>
-<script src="https://forminit.com/sdk/v1/forminit.js"></script>
 <script>
   let currentStep = 1;
   let submitting = false;
@@ -1443,7 +1442,7 @@
       ).join('')}</div>`;
   }
 
-  async function submitForm() {
+  function submitForm() {
     const termsOk = document.getElementById('terms').checked;
     const certifyOk = document.getElementById('certify').checked;
     document.getElementById('terms-err').style.display = termsOk ? 'none' : 'flex';
@@ -1461,30 +1460,13 @@
     if (d.length===10) phoneEl.value = '+1'+d;
     else if (d.length===11 && d.startsWith('1')) phoneEl.value = '+'+d;
 
-    try {
-      if (typeof Forminit === 'undefined') {
-        const form = document.getElementById('merchant-form');
-        form.target = 'submit-sink';
-        form.submit();
-        form.target = '';
-        showSuccess();
-        return;
-      }
-      const result = await Forminit.submit('2dxw10irq12', new FormData(document.getElementById('merchant-form')));
-      if (typeof result.data?.hashId === 'string') {
-        showSuccess(result.data.hashId);
-      } else {
-        const msg = result.errors?.[0]?.message || 'Submission failed. Please try again.';
-        const eb = document.getElementById('submit-error');
-        eb.textContent = msg; eb.style.display = 'block';
-        btn.textContent = 'Submit Application'; btn.disabled = false; submitting = false;
-      }
-    } catch(e) {
-      const eb = document.getElementById('submit-error');
-      eb.textContent = 'Network error. Please check your connection and try again.';
-      eb.style.display = 'block';
-      btn.textContent = 'Submit Application'; btn.disabled = false; submitting = false;
-    }
+    // Always use native multipart form post into hidden iframe.
+    // This reliably handles file uploads and works on all hosting environments.
+    const form = document.getElementById('merchant-form');
+    form.target = 'submit-sink';
+    form.submit();
+    form.target = '';
+    showSuccess();
   }
 
   function showSuccess(hashId) {
