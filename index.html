@@ -1460,12 +1460,47 @@
     if (d.length===10) phoneEl.value = '+1'+d;
     else if (d.length===11 && d.startsWith('1')) phoneEl.value = '+'+d;
 
-    // Always use native multipart form post into hidden iframe.
-    // This reliably handles file uploads and works on all hosting environments.
     const form = document.getElementById('merchant-form');
+
+    // For each file input, disable the original and inject one <input type="file"> per
+    // file — giving each its own multipart part. This ensures (1) display:none inputs
+    // inside hidden panes are always included, and (2) every file in a multi-file field
+    // arrives as a separate submission entry the backend can iterate over.
+    const FILE_FIELDS = [
+      { id: 'dl-front',   name: 'fi-file-dl_front' },
+      { id: 'dl-back',    name: 'fi-file-dl_back' },
+      { id: 'bank-stmt',  name: 'fi-file-bank_statements' }
+    ];
+
+    const injected = [];
+    const restored = [];
+
+    FILE_FIELDS.forEach(({ id, name }) => {
+      const orig = document.getElementById(id);
+      if (!orig || !orig.files.length) return;
+      orig.disabled = true;
+      restored.push(orig);
+      Array.from(orig.files).forEach(file => {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.name = name;
+        inp.style.display = 'none';
+        Object.defineProperty(inp, 'files', { value: dt.files, configurable: true });
+        form.appendChild(inp);
+        injected.push(inp);
+      });
+    });
+
     form.target = 'submit-sink';
     form.submit();
     form.target = '';
+
+    // Restore originals and remove injected inputs after submit kicks off
+    restored.forEach(inp => { inp.disabled = false; });
+    injected.forEach(inp => inp.remove());
+
     showSuccess();
   }
 
