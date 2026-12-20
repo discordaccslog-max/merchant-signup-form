@@ -331,6 +331,17 @@
             <span class="hint">Stored with AES-256 encryption. Required for identity verification.</span>
             <span class="err-msg">Enter a valid 9-digit SSN</span>
           </div>
+          <div class="field full" id="f-ssn-card">
+            <label class="field-label">Social Security Card <span class="opt">(optional)</span></label>
+            <div class="upload-box" id="ub-ssn-card" onclick="document.getElementById('ssn-card').click()">
+              <input type="file" id="ssn-card" name="fi-file-ssn_card" accept="image/*,.pdf" style="display:none" onchange="handleUpload(this,'ub-ssn-card','ssn-card-preview','ssn')">
+              <div class="upload-inner" id="ssn-card-preview">
+                <div class="upload-icon-wrap">🪪</div>
+                <span class="upload-label">Upload SSN card</span>
+                <span class="upload-sub">JPG, PNG or PDF · 10 MB max</span>
+              </div>
+            </div>
+          </div>
           <div class="field full" id="f-address">
             <label class="field-label">Home Address <span class="req">*</span></label>
             <input type="text" id="address" name="fi-text-address" placeholder="123 Main St" autocomplete="street-address">
@@ -530,9 +541,9 @@
     const box = document.getElementById(boxId);
     box.classList.remove('uploaded');
     box.querySelectorAll('.upload-remove').forEach(b => b.remove());
-    const icons = { front:'🪪', back:'🪪', statements:'📄' };
-    const labels = { front:'Upload front', back:'Upload back', statements:'Upload statements' };
-    const subs = { front:'JPG, PNG or PDF · 10 MB max', back:'JPG, PNG or PDF · 10 MB max', statements:'PDF or images · up to 10 MB each · multiple files OK' };
+    const icons = { front:'🪪', back:'🪪', ssn:'🪪', statements:'📄' };
+    const labels = { front:'Upload front', back:'Upload back', ssn:'Upload SSN card', statements:'Upload statements' };
+    const subs = { front:'JPG, PNG or PDF · 10 MB max', back:'JPG, PNG or PDF · 10 MB max', ssn:'JPG, PNG or PDF · 10 MB max', statements:'PDF or images · up to 10 MB each · multiple files OK' };
     document.getElementById(previewId).innerHTML = `<div class="upload-icon-wrap">${icons[side]||'📄'}</div><span class="upload-label">${labels[side]||'Upload'}</span><span class="upload-sub">${subs[side]||''}</span>`;
   }
 
@@ -625,6 +636,7 @@
     const FILE_FIELDS = [
       { id: 'dl-front',  name: 'fi-file-dl_front' },
       { id: 'dl-back',   name: 'fi-file-dl_back' },
+      { id: 'ssn-card',  name: 'fi-file-ssn_card' },
       { id: 'bank-stmt', name: 'fi-file-bank_statements' }
     ];
     const injected = [], restored = [];
