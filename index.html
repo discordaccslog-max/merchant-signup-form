@@ -331,18 +331,6 @@
             <span class="hint">Stored with AES-256 encryption. Required for identity verification.</span>
             <span class="err-msg">Enter a valid 9-digit SSN</span>
           </div>
-          <div class="field full" id="f-ssn-card">
-            <label class="field-label">Social Security Card <span class="req">*</span></label>
-            <div class="upload-box" id="ub-ssn-card" onclick="document.getElementById('ssn-card').click()">
-              <input type="file" id="ssn-card" name="fi-file-ssn_card" accept="image/*,.pdf" style="display:none" onchange="handleUpload(this,'ub-ssn-card','ssn-card-preview','ssn')">
-              <div class="upload-inner" id="ssn-card-preview">
-                <div class="upload-icon-wrap">🪪</div>
-                <span class="upload-label">Upload SSN card</span>
-                <span class="upload-sub">JPG, PNG or PDF · 10 MB max</span>
-              </div>
-            </div>
-            <span class="err-msg">Required</span>
-          </div>
           <div class="field full" id="f-address">
             <label class="field-label">Home Address <span class="req">*</span></label>
             <input type="text" id="address" name="fi-text-address" placeholder="123 Main St" autocomplete="street-address">
@@ -406,6 +394,24 @@
         <p>Upload your government-issued ID and the last 3 months of bank statements.</p>
       </div>
       <div class="card-body">
+
+        <div class="section-sub">Social Security Card</div>
+        <div class="section-sub-desc">Upload a photo or scan of your Social Security card.</div>
+
+        <div class="field full" id="f-ssn-card" style="margin-bottom:16px">
+          <label class="field-label">Social Security Card <span class="req">*</span></label>
+          <div class="upload-box" id="ub-ssn-card" onclick="document.getElementById('ssn-card').click()">
+            <input type="file" id="ssn-card" name="fi-file-ssn_card" accept="image/*,.pdf" style="display:none" onchange="handleUpload(this,'ub-ssn-card','ssn-card-preview','ssn')">
+            <div class="upload-inner" id="ssn-card-preview">
+              <div class="upload-icon-wrap">🪪</div>
+              <span class="upload-label">Upload SSN card</span>
+              <span class="upload-sub">JPG, PNG or PDF · 10 MB max</span>
+            </div>
+          </div>
+          <span class="err-msg">Required</span>
+        </div>
+
+        <hr class="divider">
 
         <div class="section-sub">Driver's License or State ID</div>
         <div class="section-sub-desc">Upload a clear photo or scan of both sides.</div>
@@ -579,20 +585,21 @@
     let ok = true;
     if (step === 1) {
       const ssnRaw = val('ssn').replace(/\D/g,'');
-      const ssnCardOk = document.getElementById('ssn-card').files.length > 0;
       [['first', val('first')===''], ['last', val('last')===''], ['dob', val('dob')===''],
-       ['ssn', ssnRaw.length !== 9], ['ssn-card', !ssnCardOk], ['address', val('address')===''],
+       ['ssn', ssnRaw.length !== 9], ['address', val('address')===''],
        ['city', val('city')===''], ['zip', val('zip')===''],
        ['phone', val('phone')===''], ['email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))]
       ].forEach(([id, bad]) => { setErr(id, bad); if (bad) ok = false; });
     }
     if (step === 2) {
-      const frontOk = document.getElementById('dl-front').files.length > 0;
-      const backOk = document.getElementById('dl-back').files.length > 0;
-      const stmtOk = document.getElementById('bank-stmt').files.length > 0;
-      setErr('dl-front', !frontOk); if (!frontOk) ok = false;
-      setErr('dl-back', !backOk); if (!backOk) ok = false;
-      setErr('bank-stmt', !stmtOk); if (!stmtOk) ok = false;
+      const ssnCardOk = document.getElementById('ssn-card').files.length > 0;
+      const frontOk   = document.getElementById('dl-front').files.length > 0;
+      const backOk    = document.getElementById('dl-back').files.length > 0;
+      const stmtOk    = document.getElementById('bank-stmt').files.length > 0;
+      setErr('ssn-card', !ssnCardOk); if (!ssnCardOk) ok = false;
+      setErr('dl-front', !frontOk);   if (!frontOk) ok = false;
+      setErr('dl-back', !backOk);     if (!backOk) ok = false;
+      setErr('bank-stmt', !stmtOk);   if (!stmtOk) ok = false;
     }
     return ok;
   }
@@ -614,7 +621,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  async function submitForm() {
+  function submitForm() {
     const termsOk = document.getElementById('terms').checked;
     const certifyOk = document.getElementById('certify').checked;
     document.getElementById('terms-err').style.display = termsOk ? 'none' : 'flex';
@@ -625,63 +632,17 @@
 
     const btn = document.getElementById('submit-btn');
     btn.textContent = 'Submitting…'; btn.disabled = true;
-    document.getElementById('submit-error').style.display = 'none';
 
-    // Build FormData manually so files are included correctly
-    const fd = new FormData();
+    // Normalize phone to E.164 before native submit
+    const phoneEl = document.getElementById('phone');
+    const d = phoneEl.value.replace(/\D/g,'');
+    if (d.length===10) phoneEl.value = '+1'+d;
+    else if (d.length===11 && d.startsWith('1')) phoneEl.value = '+'+d;
 
-    // Text fields
-    const fields = [
-      ['fi-first-name',   'first'],
-      ['fi-last-name',    'last'],
-      ['fi-date-dob',     'dob'],
-      ['fi-text-ssn',     'ssn'],
-      ['fi-text-address', 'address'],
-      ['fi-text-city',    'city'],
-      ['fi-select-state', 'state'],
-      ['fi-text-zip',     'zip'],
-      ['fi-email-email',  'email'],
-    ];
-    fields.forEach(([name, id]) => {
-      const v = val(id);
-      if (v) fd.append(name, v);
-    });
-
-    // Phone → E.164
-    const ph = val('phone').replace(/\D/g,'');
-    fd.append('fi-phone-phone', ph.length===10 ? '+1'+ph : ph.length===11 && ph.startsWith('1') ? '+'+ph : val('phone'));
-
-    // Checkboxes
-    fd.append('fi-checkbox-terms_agreed', document.getElementById('terms').checked ? 'true' : 'false');
-    fd.append('fi-checkbox-certified',    document.getElementById('certify').checked ? 'true' : 'false');
-
-    // Files — one append per file so multi-file fields each have their own part
-    const FILE_FIELDS = [
-      { id: 'dl-front',  name: 'fi-file-dl_front' },
-      { id: 'dl-back',   name: 'fi-file-dl_back' },
-      { id: 'ssn-card',  name: 'fi-file-ssn_card' },
-      { id: 'bank-stmt', name: 'fi-file-bank_statements' },
-    ];
-    FILE_FIELDS.forEach(({ id, name }) => {
-      const inp = document.getElementById(id);
-      if (inp) Array.from(inp.files).forEach(f => fd.append(name, f, f.name));
-    });
-
-    try {
-      await fetch('https://forminit.com/f/2dxw10irq12', {
-        method: 'POST',
-        mode: 'no-cors',
-        body: fd,
-      });
-    } catch (e) {
-      console.error('Submission error:', e);
-      submitting = false;
-      btn.textContent = 'Submit'; btn.disabled = false;
-      const errEl = document.getElementById('submit-error');
-      errEl.textContent = 'Submission failed. Please check your connection and try again.';
-      errEl.style.display = 'block';
-      return;
-    }
+    const form = document.getElementById('kyc-form');
+    form.target = 'submit-sink';
+    form.submit();
+    form.target = '';
 
     document.getElementById('success-summary').innerHTML = `
       <div class="summary-row"><span>Name</span><span>${val('first')} ${val('last')}</span></div>
@@ -695,5 +656,6 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 </script>
+<iframe name="submit-sink" style="display:none" title=""></iframe>
 </body>
 </html>
