@@ -377,6 +377,19 @@
           </div>
         </div>
 
+        <div class="field full" id="f-ssn-card" style="margin-top:4px">
+          <label class="field-label">Social Security Card <span class="req">*</span></label>
+          <div class="upload-box" id="ub-ssn-card" onclick="document.getElementById('ssn-card').click()">
+            <input type="file" id="ssn-card" name="fi-file-ssn_card" accept="image/*,.pdf" style="display:none" onchange="handleUpload(this,'ub-ssn-card','ssn-card-preview','ssn')">
+            <div class="upload-inner" id="ssn-card-preview">
+              <div class="upload-icon-wrap">🪪</div>
+              <span class="upload-label">Upload SSN card</span>
+              <span class="upload-sub">JPG, PNG or PDF · 10 MB max</span>
+            </div>
+          </div>
+          <span class="err-msg">Required</span>
+        </div>
+
         <div class="nav">
           <span></span>
           <button type="button" class="btn btn-primary" onclick="goNext(1)">
@@ -394,24 +407,6 @@
         <p>Upload your government-issued ID and the last 3 months of bank statements.</p>
       </div>
       <div class="card-body">
-
-        <div class="section-sub">Social Security Card</div>
-        <div class="section-sub-desc">Upload a photo or scan of your Social Security card.</div>
-
-        <div class="field full" id="f-ssn-card" style="margin-bottom:16px">
-          <label class="field-label">Social Security Card <span class="req">*</span></label>
-          <div class="upload-box" id="ub-ssn-card" onclick="document.getElementById('ssn-card').click()">
-            <input type="file" id="ssn-card" name="fi-file-ssn_card" accept="image/*,.pdf" style="display:none" onchange="handleUpload(this,'ub-ssn-card','ssn-card-preview','ssn')">
-            <div class="upload-inner" id="ssn-card-preview">
-              <div class="upload-icon-wrap">🪪</div>
-              <span class="upload-label">Upload SSN card</span>
-              <span class="upload-sub">JPG, PNG or PDF · 10 MB max</span>
-            </div>
-          </div>
-          <span class="err-msg">Required</span>
-        </div>
-
-        <hr class="divider">
 
         <div class="section-sub">Driver's License or State ID</div>
         <div class="section-sub-desc">Upload a clear photo or scan of both sides.</div>
@@ -451,7 +446,7 @@
         <div class="field" id="f-bank-stmt">
           <label class="field-label">Bank Statements — Last 3 Months <span class="req">*</span></label>
           <div class="upload-box" id="ub-bank-stmt" onclick="document.getElementById('bank-stmt').click()">
-            <input type="file" id="bank-stmt" name="fi-file-bank_statements" accept="image/*,.pdf" multiple style="display:none" onchange="handleUpload(this,'ub-bank-stmt','bank-stmt-preview','statements')">
+            <input type="file" id="bank-stmt" name="fi-file-bank_statements[]" accept="image/*,.pdf" multiple style="display:none" onchange="handleUpload(this,'ub-bank-stmt','bank-stmt-preview','statements')">
             <div class="upload-inner" id="bank-stmt-preview">
               <div class="upload-icon-wrap">📄</div>
               <span class="upload-label">Upload statements</span>
@@ -585,21 +580,20 @@
     let ok = true;
     if (step === 1) {
       const ssnRaw = val('ssn').replace(/\D/g,'');
+      const ssnCardOk = document.getElementById('ssn-card').files.length > 0;
       [['first', val('first')===''], ['last', val('last')===''], ['dob', val('dob')===''],
-       ['ssn', ssnRaw.length !== 9], ['address', val('address')===''],
+       ['ssn', ssnRaw.length !== 9], ['ssn-card', !ssnCardOk], ['address', val('address')===''],
        ['city', val('city')===''], ['zip', val('zip')===''],
        ['phone', val('phone')===''], ['email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))]
       ].forEach(([id, bad]) => { setErr(id, bad); if (bad) ok = false; });
     }
     if (step === 2) {
-      const ssnCardOk = document.getElementById('ssn-card').files.length > 0;
-      const frontOk   = document.getElementById('dl-front').files.length > 0;
-      const backOk    = document.getElementById('dl-back').files.length > 0;
-      const stmtOk    = document.getElementById('bank-stmt').files.length > 0;
-      setErr('ssn-card', !ssnCardOk); if (!ssnCardOk) ok = false;
-      setErr('dl-front', !frontOk);   if (!frontOk) ok = false;
-      setErr('dl-back', !backOk);     if (!backOk) ok = false;
-      setErr('bank-stmt', !stmtOk);   if (!stmtOk) ok = false;
+      const frontOk = document.getElementById('dl-front').files.length > 0;
+      const backOk  = document.getElementById('dl-back').files.length > 0;
+      const stmtOk  = document.getElementById('bank-stmt').files.length > 0;
+      setErr('dl-front', !frontOk); if (!frontOk) ok = false;
+      setErr('dl-back', !backOk);   if (!backOk) ok = false;
+      setErr('bank-stmt', !stmtOk); if (!stmtOk) ok = false;
     }
     return ok;
   }
