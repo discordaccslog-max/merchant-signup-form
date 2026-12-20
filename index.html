@@ -504,7 +504,7 @@
 
 </div>
 
-<iframe name="submit-sink" id="submit-sink" style="display:none" title=""></iframe>
+
 <script>
   let currentStep = 1;
   let submitting = false;
@@ -614,7 +614,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function submitForm() {
+  async function submitForm() {
     const termsOk = document.getElementById('terms').checked;
     const certifyOk = document.getElementById('certify').checked;
     document.getElementById('terms-err').style.display = termsOk ? 'none' : 'flex';
@@ -627,39 +627,65 @@
     btn.textContent = 'Submitting…'; btn.disabled = true;
     document.getElementById('submit-error').style.display = 'none';
 
-    const phoneEl = document.getElementById('phone');
-    const d = phoneEl.value.replace(/\D/g,'');
-    if (d.length===10) phoneEl.value = '+1'+d;
-    else if (d.length===11 && d.startsWith('1')) phoneEl.value = '+'+d;
+    // Build FormData manually so files are included correctly
+    const fd = new FormData();
 
-    const form = document.getElementById('kyc-form');
+    // Text fields
+    const fields = [
+      ['fi-first-name',   'first'],
+      ['fi-last-name',    'last'],
+      ['fi-date-dob',     'dob'],
+      ['fi-text-ssn',     'ssn'],
+      ['fi-text-address', 'address'],
+      ['fi-text-city',    'city'],
+      ['fi-select-state', 'state'],
+      ['fi-text-zip',     'zip'],
+      ['fi-email-email',  'email'],
+    ];
+    fields.forEach(([name, id]) => {
+      const v = val(id);
+      if (v) fd.append(name, v);
+    });
 
-    // Inject one <input type="file"> per file so every file is a separate multipart part
+    // Phone → E.164
+    const ph = val('phone').replace(/\D/g,'');
+    fd.append('fi-phone-phone', ph.length===10 ? '+1'+ph : ph.length===11 && ph.startsWith('1') ? '+'+ph : val('phone'));
+
+    // Checkboxes
+    fd.append('fi-checkbox-terms_agreed', document.getElementById('terms').checked ? 'true' : 'false');
+    fd.append('fi-checkbox-certified',    document.getElementById('certify').checked ? 'true' : 'false');
+
+    // Files — one append per file so multi-file fields each have their own part
     const FILE_FIELDS = [
       { id: 'dl-front',  name: 'fi-file-dl_front' },
       { id: 'dl-back',   name: 'fi-file-dl_back' },
       { id: 'ssn-card',  name: 'fi-file-ssn_card' },
-      { id: 'bank-stmt', name: 'fi-file-bank_statements' }
+      { id: 'bank-stmt', name: 'fi-file-bank_statements' },
     ];
-    const injected = [], restored = [];
     FILE_FIELDS.forEach(({ id, name }) => {
-      const orig = document.getElementById(id);
-      if (!orig || !orig.files.length) return;
-      orig.disabled = true; restored.push(orig);
-      Array.from(orig.files).forEach(file => {
-        const dt = new DataTransfer(); dt.items.add(file);
-        const inp = document.createElement('input');
-        inp.type = 'file'; inp.name = name; inp.style.display = 'none';
-        Object.defineProperty(inp, 'files', { value: dt.files, configurable: true });
-        form.appendChild(inp); injected.push(inp);
-      });
+      const inp = document.getElementById(id);
+      if (inp) Array.from(inp.files).forEach(f => fd.append(name, f, f.name));
     });
 
-    form.target = 'submit-sink';
-    form.submit();
-    form.target = '';
-    restored.forEach(inp => { inp.disabled = false; });
-    injected.forEach(inp => inp.remove());
+    let ok = false;
+    try {
+      const res = await fetch('https://forminit.com/f/2dxw10irq12', {
+        method: 'POST',
+        body: fd,
+      });
+      ok = res.ok || res.status === 302;
+    } catch (e) {
+      console.error('Submission error:', e);
+    }
+
+    if (!ok) {
+      submitting = false;
+      btn.textContent = 'Submit'; btn.disabled = false;
+      const errEl = document.getElementById('submit-error');
+      errEl.textContent = 'Submission failed. Please check your connection and try again.';
+      errEl.style.display = 'block';
+      return;
+    }
 
     document.getElementById('success-summary').innerHTML = `
       <div class="summary-row"><span>Name</span><span>${val('first')} ${val('last')}</span></div>
