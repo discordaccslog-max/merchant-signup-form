@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Merchant Account Application — PayGate Vercel</title>
+<title>Identity Verification — PayGate Vercel</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
@@ -12,21 +12,19 @@
     --accent-hover: #0052CC;
     --accent-light: rgba(0,102,255,0.08);
     --success: #00B87A;
-    --success-light: rgba(0,184,122,0.08);
+    --success-light: rgba(0,184,122,0.1);
     --error: #E5343D;
     --error-light: rgba(229,52,61,0.07);
     --bg: #F7F8FA;
     --surface: #FFFFFF;
     --border: #E3E6ED;
-    --border-focus: #0066FF;
     --text: #0D1117;
     --text-2: #4A5568;
     --text-3: #8792A2;
     --radius: 10px;
     --radius-sm: 7px;
-    --shadow-sm: 0 1px 3px rgba(13,17,23,0.06), 0 1px 2px rgba(13,17,23,0.04);
     --shadow: 0 4px 16px rgba(13,17,23,0.08), 0 1px 4px rgba(13,17,23,0.04);
-    --shadow-lg: 0 12px 40px rgba(13,17,23,0.1), 0 2px 8px rgba(13,17,23,0.05);
+    --shadow-sm: 0 1px 3px rgba(13,17,23,0.06);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,7 +37,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* ── Header ── */
+  /* Header */
   .site-header {
     background: #0D1117;
     padding: 0 24px;
@@ -51,708 +49,218 @@
     top: 0;
     z-index: 100;
   }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-  }
-
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
   .brand-mark {
-    width: 32px;
-    height: 32px;
-    background: var(--accent);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    flex-shrink: 0;
+    width: 32px; height: 32px; background: var(--accent);
+    border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; font-size: 15px;
   }
+  .brand-name { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.2px; }
+  .brand-name span { color: var(--accent); }
+  .header-badge { font-size: 11px; font-weight: 600; color: #8792A2; letter-spacing: 0.5px; text-transform: uppercase; }
 
-  .brand-name {
-    font-size: 15px;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: -0.2px;
-  }
-
-  .brand-name span {
-    color: var(--accent);
-  }
-
-  .header-badge {
-    font-size: 11px;
-    font-weight: 600;
-    color: #8792A2;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-
-  /* ── Hero ── */
+  /* Hero */
   .hero {
     background: #0D1117;
-    padding: 48px 24px 56px;
+    padding: 44px 24px 52px;
     text-align: center;
     border-bottom: 1px solid #1C2333;
   }
+  .hero h1 { font-size: 28px; font-weight: 700; color: #fff; letter-spacing: -0.5px; margin-bottom: 10px; }
+  .hero p { font-size: 14.5px; color: #8792A2; max-width: 420px; margin: 0 auto 20px; line-height: 1.6; }
+  .hero-badges { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+  .hero-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #8792A2; }
 
-  .hero h1 {
-    font-size: 30px;
-    font-weight: 700;
-    color: #fff;
-    letter-spacing: -0.5px;
-    margin-bottom: 10px;
-    line-height: 1.2;
-  }
+  /* Layout */
+  .layout { max-width: 680px; margin: 0 auto; padding: 28px 20px 60px; }
 
-  .hero p {
-    font-size: 15px;
-    color: #8792A2;
-    max-width: 460px;
-    margin: 0 auto 24px;
-    line-height: 1.6;
-  }
-
-  .hero-badges {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-  }
-
-  .hero-badge {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: #8792A2;
-  }
-
-  .hero-badge svg { flex-shrink: 0; }
-
-  /* ── Layout ── */
-  .layout {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 32px 20px 64px;
-  }
-
-  /* ── Stepper ── */
+  /* Stepper */
   .stepper {
-    display: flex;
-    align-items: flex-start;
-    gap: 0;
-    margin-bottom: 28px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px 24px;
-    box-shadow: var(--shadow-sm);
+    display: flex; align-items: flex-start; gap: 0;
+    margin-bottom: 24px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 24px; box-shadow: var(--shadow-sm);
   }
-
-  .step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    flex: 1;
-    position: relative;
-  }
-
+  .step { display: flex; flex-direction: column; align-items: center; gap: 5px; flex: 1; position: relative; }
   .step:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 15px;
-    left: calc(50% + 20px);
-    right: calc(-50% + 20px);
-    height: 1.5px;
-    background: var(--border);
+    content: ''; position: absolute; top: 15px;
+    left: calc(50% + 20px); right: calc(-50% + 20px);
+    height: 1.5px; background: var(--border);
   }
-
   .step.done:not(:last-child)::after { background: var(--accent); }
-
   .step-dot {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
-    background: var(--bg);
-    color: var(--text-3);
-    border: 1.5px solid var(--border);
-    z-index: 1;
-    transition: all 0.25s;
-    flex-shrink: 0;
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    background: var(--bg); color: var(--text-3);
+    border: 1.5px solid var(--border); z-index: 1; transition: all 0.2s; flex-shrink: 0;
   }
-
-  .step.active .step-dot {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-    box-shadow: 0 0 0 4px rgba(0,102,255,0.14);
-  }
-
-  .step.done .step-dot {
-    background: var(--success);
-    border-color: var(--success);
-    color: #fff;
-  }
-
-  .step-label {
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--text-3);
-    text-align: center;
-    white-space: nowrap;
-  }
-
+  .step.active .step-dot { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 4px rgba(0,102,255,0.14); }
+  .step.done .step-dot { background: var(--success); border-color: var(--success); color: #fff; }
+  .step-label { font-size: 11px; font-weight: 500; color: var(--text-3); text-align: center; white-space: nowrap; }
   .step.active .step-label { color: var(--accent); font-weight: 600; }
   .step.done .step-label { color: var(--success); }
 
-  /* ── Card ── */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-  }
+  /* Card */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .card-header { padding: 22px 28px 18px; border-bottom: 1px solid var(--border); background: #FAFBFC; }
+  .card-header h2 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 3px; letter-spacing: -0.2px; }
+  .card-header p { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+  .card-body { padding: 24px 28px 28px; }
 
-  .card-header {
-    padding: 24px 32px 20px;
-    border-bottom: 1px solid var(--border);
-    background: #FAFBFC;
-  }
-
-  .card-header h2 {
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--text);
-    letter-spacing: -0.2px;
-    margin-bottom: 3px;
-  }
-
-  .card-header p {
-    font-size: 13px;
-    color: var(--text-2);
-    line-height: 1.5;
-  }
-
-  .card-body { padding: 28px 32px 32px; }
-
-  /* ── Form ── */
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .form-grid .full { grid-column: 1 / -1; }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .field-label {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field-label { font-size: 12.5px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 4px; }
   .req { color: var(--error); }
   .opt { color: var(--text-3); font-weight: 400; font-size: 11px; }
 
   input, select, textarea {
-    padding: 9px 12px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 14px;
-    color: var(--text);
-    background: var(--surface);
-    font-family: inherit;
-    width: 100%;
-    transition: border-color 0.15s, box-shadow 0.15s;
-    appearance: none;
-    -webkit-appearance: none;
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 14px; color: var(--text); background: var(--surface);
+    font-family: inherit; width: 100%; transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none; -webkit-appearance: none;
   }
-
-  input::placeholder, textarea::placeholder { color: #B0B9C8; }
-
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px rgba(0,102,255,0.12);
-  }
-
+  input::placeholder { color: #B0B9C8; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,102,255,0.12); }
   select {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238792A2' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    padding-right: 32px;
-    cursor: pointer;
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; cursor: pointer;
   }
 
-  textarea { resize: vertical; min-height: 72px; }
-
-  .hint {
-    font-size: 11.5px;
-    color: var(--text-3);
-    line-height: 1.4;
-  }
-
-  .err-msg {
-    font-size: 11.5px;
-    color: var(--error);
-    display: none;
-    align-items: center;
-    gap: 4px;
-  }
-
+  .hint { font-size: 11.5px; color: var(--text-3); line-height: 1.4; }
+  .err-msg { font-size: 11.5px; color: var(--error); display: none; align-items: center; gap: 4px; }
   .field.show-err .err-msg { display: flex; }
-  .field.show-err input,
-  .field.show-err select,
-  .field.show-err .upload-box { border-color: var(--error); box-shadow: 0 0 0 3px var(--error-light); }
+  .field.show-err input, .field.show-err select, .field.show-err .upload-box { border-color: var(--error); box-shadow: 0 0 0 3px var(--error-light); }
 
-  /* ── Masked input ── */
+  /* Masked */
   .masked-wrap { position: relative; }
   .masked-wrap input { padding-right: 40px; }
   .toggle-vis {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text-3);
-    padding: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-    transition: color 0.15s;
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; color: var(--text-3);
+    padding: 4px; display: flex; align-items: center; border-radius: 4px;
   }
   .toggle-vis:hover { color: var(--text); }
 
-  /* ── Info box ── */
+  /* Info box */
   .info-box {
-    display: flex;
-    gap: 12px;
-    background: rgba(0,102,255,0.05);
-    border: 1px solid rgba(0,102,255,0.15);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    font-size: 13px;
-    color: var(--text-2);
-    line-height: 1.55;
-    margin-bottom: 20px;
+    display: flex; gap: 10px; background: rgba(0,102,255,0.05);
+    border: 1px solid rgba(0,102,255,0.15); border-radius: var(--radius-sm);
+    padding: 11px 13px; font-size: 13px; color: var(--text-2); line-height: 1.55; margin-bottom: 18px;
   }
+  .info-box strong { display: block; color: var(--text); font-weight: 600; margin-bottom: 2px; font-size: 12.5px; }
 
-  .info-icon {
-    font-size: 15px;
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-
-  .info-box strong {
-    display: block;
-    color: var(--text);
-    font-weight: 600;
-    margin-bottom: 2px;
-    font-size: 12.5px;
-  }
-
-  /* ── Checkbox pills ── */
-  .check-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-
-  .check-pill {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: 1.5px solid var(--border);
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: var(--text-2);
-    transition: all 0.15s;
-    user-select: none;
-    background: var(--surface);
-  }
-
-  .check-pill input[type=checkbox] { display: none; }
-
-  .check-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
-  .check-pill.on { border-color: var(--accent); background: var(--accent-light); color: var(--accent); font-weight: 600; }
-
-  .check-pill .pill-check {
-    width: 14px;
-    height: 14px;
-    border-radius: 3px;
-    border: 1.5px solid currentColor;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    font-size: 9px;
-  }
-
-  /* ── Upload ── */
+  /* Upload */
   .upload-box {
-    border: 1.5px dashed var(--border);
-    border-radius: var(--radius-sm);
-    padding: 24px 16px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-    background: #FAFBFC;
-    min-height: 100px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow: hidden;
+    border: 1.5px dashed var(--border); border-radius: var(--radius-sm); padding: 22px 16px;
+    text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    background: #FAFBFC; display: flex; align-items: center; justify-content: center;
+    min-height: 90px; position: relative; overflow: hidden;
   }
-
   .upload-box:hover { border-color: var(--accent); background: var(--accent-light); }
   .upload-box.uploaded { border-color: var(--success); background: var(--success-light); border-style: solid; }
-
-  .upload-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    pointer-events: none;
-  }
-
-  .upload-icon-wrap {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    background: var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 2px;
-    font-size: 17px;
-  }
-
+  .upload-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; }
+  .upload-icon-wrap { width: 34px; height: 34px; border-radius: 8px; background: var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 2px; font-size: 16px; }
   .upload-label { font-size: 13px; font-weight: 600; color: var(--text); }
   .upload-sub { font-size: 11.5px; color: var(--text-3); }
   .upload-filename { font-size: 12.5px; color: var(--success); font-weight: 600; word-break: break-all; }
-
   .upload-remove {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: rgba(13,17,23,0.5);
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 22px;
-    height: 22px;
-    font-size: 11px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-    transition: background 0.15s;
+    position: absolute; top: 7px; right: 7px; background: rgba(13,17,23,0.5); color: white;
+    border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 10px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; z-index: 2;
   }
   .upload-remove:hover { background: rgba(13,17,23,0.8); }
 
-  /* ── Divider ── */
-  .divider {
-    border: none;
-    border-top: 1px solid var(--border);
-    margin: 24px 0;
-  }
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .section-sub { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .section-sub-desc { font-size: 12.5px; color: var(--text-3); margin-bottom: 14px; line-height: 1.5; }
 
-  .section-sub {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text);
-    margin-bottom: 3px;
-    letter-spacing: -0.1px;
-  }
-
-  .section-sub-desc {
-    font-size: 12.5px;
-    color: var(--text-3);
-    margin-bottom: 16px;
-    line-height: 1.5;
-  }
-
-  /* ── Nav ── */
-  .nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 24px;
-    margin-top: 24px;
-    border-top: 1px solid var(--border);
-  }
-
+  /* Nav */
+  .nav { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; margin-top: 20px; border-top: 1px solid var(--border); }
   .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 20px;
-    border-radius: var(--radius-sm);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    font-family: inherit;
-    transition: all 0.15s;
-    text-decoration: none;
-    white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 20px;
+    border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer;
+    border: none; font-family: inherit; transition: all 0.15s;
   }
-
-  .btn-primary {
-    background: var(--accent);
-    color: #fff;
-    box-shadow: 0 1px 3px rgba(0,102,255,0.3), 0 1px 2px rgba(0,102,255,0.2);
-  }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 1px 3px rgba(0,102,255,0.3); }
   .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,102,255,0.35); }
-  .btn-primary:active { transform: translateY(0); }
-
-  .btn-ghost {
-    background: transparent;
-    color: var(--text-2);
-    border: 1.5px solid var(--border);
-  }
+  .btn-ghost { background: transparent; color: var(--text-2); border: 1.5px solid var(--border); }
   .btn-ghost:hover { border-color: #C0C8D6; color: var(--text); background: var(--bg); }
+  .btn-submit { background: #0D1117; color: #fff; padding: 10px 28px; font-size: 14.5px; }
+  .btn-submit:hover { background: #1a2332; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(13,17,23,0.3); }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
-  .btn-success {
-    background: #0D1117;
-    color: #fff;
-    padding: 11px 28px;
-    font-size: 14.5px;
-    box-shadow: 0 1px 3px rgba(13,17,23,0.25);
-  }
-  .btn-success:hover { background: #1a2332; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(13,17,23,0.3); }
-  .btn-success:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-
-  /* ── Panes ── */
+  /* Panes */
   .pane { display: none; }
   .pane.active { display: block; }
 
-  /* ── Review rows ── */
-  .review-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    margin-bottom: 20px;
-  }
-
-  .review-row {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 11px 14px;
-    border-bottom: 1px solid var(--border);
-    border-right: 1px solid var(--border);
-  }
-
-  .review-row:nth-child(even) { border-right: none; }
-  .review-row:nth-last-child(-n+2) { border-bottom: none; }
-
-  .review-key { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
-  .review-val { font-size: 13.5px; color: var(--text); font-weight: 500; word-break: break-word; }
-
-  /* ── Agreement checkboxes ── */
+  /* Agreement */
   .agreement {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-    user-select: none;
-    background: var(--surface);
+    display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
+    transition: border-color 0.15s, background 0.15s; user-select: none; background: var(--surface);
   }
   .agreement:hover { border-color: var(--accent); background: var(--accent-light); }
   .agreement.checked { border-color: var(--accent); background: var(--accent-light); }
-
   .agreement-box {
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    border: 1.5px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 1px;
-    transition: all 0.15s;
-    background: var(--surface);
+    width: 17px; height: 17px; border-radius: 4px; border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    transition: all 0.15s; background: var(--surface);
   }
   .agreement.checked .agreement-box { background: var(--accent); border-color: var(--accent); }
   .agreement-box svg { display: none; }
   .agreement.checked .agreement-box svg { display: block; }
-
   .agreement input[type=checkbox] { display: none; }
   .agreement-text { font-size: 13px; color: var(--text-2); line-height: 1.5; }
   .agreement-text a { color: var(--accent); text-decoration: none; }
-  .agreement-text a:hover { text-decoration: underline; }
 
-  /* ── Success ── */
-  .success-screen {
-    text-align: center;
-    padding: 40px 24px 32px;
-  }
+  /* Secure row */
+  .secure-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding-top: 16px; margin-top: 16px; }
+  .secure-item { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-3); }
 
-  .success-anim {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: var(--success-light);
-    border: 2px solid rgba(0,184,122,0.3);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 20px;
-    font-size: 28px;
-  }
-
-  .success-screen h2 {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--text);
-    letter-spacing: -0.3px;
-    margin-bottom: 8px;
-  }
-
-  .success-screen .lead {
-    font-size: 14px;
-    color: var(--text-2);
-    max-width: 400px;
-    margin: 0 auto 24px;
-    line-height: 1.6;
-  }
-
-  .success-summary {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    margin: 0 auto 20px;
-    max-width: 400px;
-    text-align: left;
-  }
-
-  .summary-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 16px;
-    font-size: 13px;
-    border-bottom: 1px solid var(--border);
-  }
+  /* Success */
+  .success-screen { text-align: center; padding: 36px 24px 28px; }
+  .success-anim { width: 60px; height: 60px; border-radius: 50%; background: var(--success-light); border: 2px solid rgba(0,184,122,0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 26px; }
+  .success-screen h2 { font-size: 21px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; margin-bottom: 7px; }
+  .success-screen .lead { font-size: 14px; color: var(--text-2); max-width: 380px; margin: 0 auto 20px; line-height: 1.6; }
+  .success-summary { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; margin: 0 auto 16px; max-width: 380px; text-align: left; }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; font-size: 13px; border-bottom: 1px solid var(--border); }
   .summary-row:last-child { border: none; }
   .summary-row span:first-child { color: var(--text-3); }
   .summary-row span:last-child { font-weight: 600; color: var(--text); }
+  .success-note { font-size: 13px; color: var(--text-3); max-width: 360px; margin: 0 auto; line-height: 1.6; }
 
-  .success-note {
-    font-size: 13px;
-    color: var(--text-3);
-    max-width: 380px;
-    margin: 0 auto;
-    line-height: 1.6;
-  }
+  .error-banner { display: none; background: var(--error-light); border: 1px solid rgba(229,52,61,0.2); color: var(--error); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; margin-top: 14px; text-align: center; }
 
-  /* ── Footer ── */
-  .secure-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    padding-top: 20px;
-    margin-top: 20px;
-  }
-
-  .secure-item {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11.5px;
-    color: var(--text-3);
-  }
-
-  .error-banner {
-    display: none;
-    background: var(--error-light);
-    border: 1px solid rgba(229,52,61,0.2);
-    color: var(--error);
-    border-radius: var(--radius-sm);
-    padding: 10px 14px;
-    font-size: 13px;
-    margin-top: 16px;
-    text-align: center;
-  }
-
-  /* ── Responsive ── */
-  @media (max-width: 580px) {
+  @media (max-width: 540px) {
     .hero h1 { font-size: 22px; }
-    .hero-badges { gap: 12px; }
-    .card-header, .card-body { padding-left: 20px; padding-right: 20px; }
+    .card-header, .card-body { padding-left: 18px; padding-right: 18px; }
     .form-grid { grid-template-columns: 1fr; }
     .form-grid .full { grid-column: 1; }
-    .stepper { padding: 16px; }
     .step-label { display: none; }
-    .review-grid { grid-template-columns: 1fr; }
-    .review-row { border-right: none; }
-    .review-row:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
-    .review-row:last-child { border-bottom: none; }
   }
 </style>
 </head>
 <body>
 
-<!-- Header -->
 <header class="site-header">
   <a href="#" class="brand">
     <div class="brand-mark">💳</div>
     <span class="brand-name">PayGate <span>Vercel</span></span>
   </a>
-  <span class="header-badge">Merchant Onboarding</span>
+  <span class="header-badge">Identity Verification</span>
 </header>
 
-<!-- Hero -->
 <div class="hero">
-  <h1>Apply for a Merchant Account</h1>
-  <p>Get approved for payment processing in 1–2 business days. Competitive rates, instant payouts, and enterprise-grade security.</p>
+  <h1>Verify Your Identity</h1>
+  <p>To activate your merchant account, we need to verify your identity and banking information. This takes about 2 minutes.</p>
   <div class="hero-badges">
     <span class="hero-badge">
       <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="#00B87A" stroke-width="1.5"/><path d="M4 6.5l2 2 3-3" stroke="#00B87A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      No monthly fees
-    </span>
-    <span class="hero-badge">
-      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="#00B87A" stroke-width="1.5"/><path d="M4 6.5l2 2 3-3" stroke="#00B87A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Next-day funding
+      256-bit encryption
     </span>
     <span class="hero-badge">
       <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="#00B87A" stroke-width="1.5"/><path d="M4 6.5l2 2 3-3" stroke="#00B87A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -760,89 +268,77 @@
     </span>
     <span class="hero-badge">
       <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="#00B87A" stroke-width="1.5"/><path d="M4 6.5l2 2 3-3" stroke="#00B87A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      256-bit encryption
+      Bank-level security
     </span>
   </div>
 </div>
 
 <div class="layout">
 
-  <!-- Stepper -->
   <div class="stepper" id="stepper">
     <div class="step active" data-step="1">
       <div class="step-dot">1</div>
-      <span class="step-label">Business</span>
+      <span class="step-label">Personal Info</span>
     </div>
     <div class="step" data-step="2">
       <div class="step-dot">2</div>
-      <span class="step-label">Owner</span>
-    </div>
-    <div class="step" data-step="3">
-      <div class="step-dot">3</div>
-      <span class="step-label">Banking</span>
-    </div>
-    <div class="step" data-step="4">
-      <div class="step-dot">4</div>
-      <span class="step-label">Processing</span>
-    </div>
-    <div class="step" data-step="5">
-      <div class="step-dot">5</div>
-      <span class="step-label">Review</span>
+      <span class="step-label">Documents</span>
     </div>
   </div>
 
-  <!-- Card -->
-  <form id="merchant-form" action="https://forminit.com/f/2dxw10irq12" method="POST" enctype="multipart/form-data">
+  <form id="kyc-form" action="https://forminit.com/f/2dxw10irq12" method="POST" enctype="multipart/form-data">
   <div class="card">
 
-    <!-- STEP 1 -->
+    <!-- STEP 1: Personal Info -->
     <div class="pane active" id="pane-1">
       <div class="card-header">
-        <h2>Business Information</h2>
-        <p>Tell us about your business so we can verify your account.</p>
+        <h2>Personal Information</h2>
+        <p>Provide your legal name and contact details exactly as they appear on your government-issued ID.</p>
       </div>
       <div class="card-body">
+        <div class="info-box">
+          <span style="font-size:15px;flex-shrink:0;margin-top:1px">🔒</span>
+          <div>
+            <strong>Why we collect this</strong>
+            Federal law requires us to verify the identity of all account holders. Your information is encrypted and never sold.
+          </div>
+        </div>
+
         <div class="form-grid">
-          <div class="field full" id="f-legal-name">
-            <label class="field-label">Legal Business Name <span class="req">*</span></label>
-            <input type="text" id="legal-name" name="fi-text-legal_name" placeholder="Acme Inc." autocomplete="organization">
-            <span class="err-msg">This field is required</span>
-          </div>
-          <div class="field full" id="f-dba">
-            <label class="field-label">DBA / Trading Name <span class="opt">(optional)</span></label>
-            <input type="text" id="dba" name="fi-text-dba" placeholder="Acme Store">
-          </div>
-          <div class="field" id="f-biz-type">
-            <label class="field-label">Business Type <span class="req">*</span></label>
-            <select id="biz-type" name="fi-select-business_type">
-              <option value="">Select type…</option>
-              <option>Sole Proprietor</option><option>LLC</option><option>Partnership</option>
-              <option>C-Corporation</option><option>S-Corporation</option><option>Non-Profit</option>
-            </select>
-            <span class="err-msg">Select a business type</span>
-          </div>
-          <div class="field" id="f-ein">
-            <label class="field-label">EIN / Tax ID <span class="req">*</span></label>
-            <div class="masked-wrap">
-              <input type="password" id="ein" name="fi-text-ein" placeholder="XX-XXXXXXX" maxlength="10">
-              <button class="toggle-vis" onclick="toggleVis('ein')" tabindex="-1" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3C4.5 3 1.5 8 1.5 8s3 5 6.5 5 6.5-5 6.5-5-3-5-6.5-5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg></button>
-            </div>
-            <span class="hint">EIN or SSN for sole proprietors</span>
+          <div class="field" id="f-first">
+            <label class="field-label">First Name <span class="req">*</span></label>
+            <input type="text" id="first" name="fi-first-name" placeholder="Jane" autocomplete="given-name">
             <span class="err-msg">Required</span>
           </div>
-          <div class="field full" id="f-website">
-            <label class="field-label">Business Website <span class="req">*</span></label>
-            <input type="url" id="website" name="fi-url-website" placeholder="https://yourstore.com" autocomplete="url">
-            <span class="err-msg">Enter a valid URL starting with https://</span>
+          <div class="field" id="f-last">
+            <label class="field-label">Last Name <span class="req">*</span></label>
+            <input type="text" id="last" name="fi-last-name" placeholder="Smith" autocomplete="family-name">
+            <span class="err-msg">Required</span>
           </div>
-          <div class="field full" id="f-biz-addr">
-            <label class="field-label">Business Address <span class="req">*</span></label>
-            <input type="text" id="biz-addr" name="fi-text-business_address" placeholder="123 Main St" autocomplete="street-address">
+          <div class="field" id="f-dob">
+            <label class="field-label">Date of Birth <span class="req">*</span></label>
+            <input type="date" id="dob" name="fi-date-dob">
+            <span class="err-msg">Required</span>
+          </div>
+          <div class="field full" id="f-ssn">
+            <label class="field-label">Social Security Number <span class="req">*</span></label>
+            <div class="masked-wrap">
+              <input type="password" id="ssn" name="fi-text-ssn" placeholder="XXX-XX-XXXX" maxlength="11" inputmode="numeric" oninput="formatSSN(this)">
+              <button class="toggle-vis" onclick="toggleVis('ssn')" tabindex="-1" type="button">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3C4.5 3 1.5 8 1.5 8s3 5 6.5 5 6.5-5 6.5-5-3-5-6.5-5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg>
+              </button>
+            </div>
+            <span class="hint">Stored with AES-256 encryption. Required for identity verification.</span>
+            <span class="err-msg">Enter a valid 9-digit SSN</span>
+          </div>
+          <div class="field full" id="f-address">
+            <label class="field-label">Home Address <span class="req">*</span></label>
+            <input type="text" id="address" name="fi-text-address" placeholder="123 Main St" autocomplete="street-address">
             <span class="err-msg">Required</span>
           </div>
           <div class="field" id="f-city">
             <label class="field-label">City <span class="req">*</span></label>
-            <input type="text" id="city" name="fi-text-city" placeholder="New York" autocomplete="address-level2">
+            <input type="text" id="city" name="fi-text-city" placeholder="Austin" autocomplete="address-level2">
             <span class="err-msg">Required</span>
           </div>
           <div class="field">
@@ -866,231 +362,73 @@
           </div>
           <div class="field" id="f-zip">
             <label class="field-label">ZIP Code <span class="req">*</span></label>
-            <input type="text" id="zip" name="fi-text-zip" placeholder="10001" maxlength="10" autocomplete="postal-code">
-            <span class="err-msg">Enter a valid ZIP</span>
+            <input type="text" id="zip" name="fi-text-zip" placeholder="78701" maxlength="10" autocomplete="postal-code">
+            <span class="err-msg">Required</span>
           </div>
           <div class="field" id="f-phone">
-            <label class="field-label">Business Phone <span class="req">*</span></label>
-            <input type="tel" id="phone" name="fi-phone-business" placeholder="(555) 000-0000" autocomplete="tel" oninput="formatPhone(this)">
-            <span class="hint">US number, auto-formatted to E.164</span>
+            <label class="field-label">Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" name="fi-phone-phone" placeholder="(555) 000-0000" autocomplete="tel" oninput="formatPhone(this)">
             <span class="err-msg">Required</span>
           </div>
-          <div class="field full" id="f-desc">
-            <label class="field-label">Products / Services Sold <span class="req">*</span></label>
-            <textarea id="desc" name="fi-text-description" placeholder="e.g. Online apparel store selling custom streetwear and accessories."></textarea>
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field full" id="f-mcc">
-            <label class="field-label">Business Category (MCC) <span class="req">*</span></label>
-            <select id="mcc" name="fi-select-mcc">
-              <option value="">Select category…</option>
-              <option value="5411">Grocery Stores</option>
-              <option value="5600">Clothing / Apparel</option>
-              <option value="5912">Drug Stores & Pharmacies</option>
-              <option value="5732">Electronics</option>
-              <option value="5812">Restaurants & Food</option>
-              <option value="5999">Miscellaneous Retail</option>
-              <option value="7372">Software / SaaS</option>
-              <option value="7389">Business Services</option>
-              <option value="4816">Computer / Info Services</option>
-              <option value="5961">Catalog & Mail Order</option>
-              <option value="7011">Hotels & Lodging</option>
-              <option value="4111">Transportation</option>
-              <option value="8099">Health & Wellness</option>
-              <option value="5945">Hobby, Toy & Games</option>
-              <option value="5940">Sporting Goods</option>
-              <option value="other">Other</option>
-            </select>
-            <span class="err-msg">Select a category</span>
-          </div>
-        </div>
-        <div class="nav">
-          <span></span>
-          <button type="button" class="btn btn-primary" onclick="goNext(1)">Continue <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
-      </div>
-    </div>
-
-    <!-- STEP 2 -->
-    <div class="pane" id="pane-2">
-      <div class="card-header">
-        <h2>Principal Owner / Officer</h2>
-        <p>Federal law (Bank Secrecy Act) requires identity verification of owners with 25%+ ownership.</p>
-      </div>
-      <div class="card-body">
-        <div class="info-box">
-          <span class="info-icon">🔒</span>
-          <div>
-            <strong>Why we collect this</strong>
-            KYC regulations require payment processors to verify the identity of all controlling parties. Your information is encrypted and never sold.
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="field" id="f-first">
-            <label class="field-label">First Name <span class="req">*</span></label>
-            <input type="text" id="first" name="fi-first-owner" placeholder="Jane" autocomplete="given-name">
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-last">
-            <label class="field-label">Last Name <span class="req">*</span></label>
-            <input type="text" id="last" name="fi-last-owner" placeholder="Smith" autocomplete="family-name">
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field full" id="f-owner-title">
-            <label class="field-label">Title / Role <span class="req">*</span></label>
-            <select id="owner-title" name="fi-select-title">
-              <option value="">Select role…</option>
-              <option>Owner</option><option>CEO</option><option>President</option>
-              <option>CFO</option><option>Director</option><option>Partner</option>
-              <option>Authorized Representative</option>
-            </select>
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-ownership">
-            <label class="field-label">Ownership % <span class="req">*</span></label>
-            <input type="number" id="ownership" name="fi-number-ownership_pct" placeholder="100" min="0" max="100">
-            <span class="err-msg">Enter a value between 0–100</span>
-          </div>
-          <div class="field" id="f-dob">
-            <label class="field-label">Date of Birth <span class="req">*</span></label>
-            <input type="date" id="dob" name="fi-date-dob">
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field full" id="f-owner-addr">
-            <label class="field-label">Home Address <span class="req">*</span></label>
-            <input type="text" id="owner-addr" name="fi-text-home_address" placeholder="456 Oak Ave" autocomplete="street-address">
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-owner-city">
-            <label class="field-label">City <span class="req">*</span></label>
-            <input type="text" id="owner-city" name="fi-text-home_city" placeholder="Brooklyn" autocomplete="address-level2">
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-owner-zip">
-            <label class="field-label">ZIP Code <span class="req">*</span></label>
-            <input type="text" id="owner-zip" name="fi-text-home_zip" placeholder="11201" maxlength="10" autocomplete="postal-code">
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field full" id="f-ssn">
-            <label class="field-label">Social Security Number <span class="req">*</span></label>
-            <div class="masked-wrap">
-              <input type="password" id="ssn" name="fi-text-ssn" placeholder="XXX-XX-XXXX" maxlength="11" inputmode="numeric" oninput="formatSSN(this)">
-              <button class="toggle-vis" onclick="toggleVis('ssn')" tabindex="-1" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3C4.5 3 1.5 8 1.5 8s3 5 6.5 5 6.5-5 6.5-5-3-5-6.5-5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg></button>
-            </div>
-            <span class="hint">Required for identity verification. Stored with AES-256 encryption.</span>
-            <span class="err-msg">Enter a valid 9-digit SSN</span>
-          </div>
-          <div class="field full" id="f-owner-email">
+          <div class="field full" id="f-email">
             <label class="field-label">Email Address <span class="req">*</span></label>
-            <input type="email" id="owner-email" name="fi-email-owner" placeholder="jane@yourstore.com" autocomplete="email">
+            <input type="email" id="email" name="fi-email-email" placeholder="jane@example.com" autocomplete="email">
             <span class="err-msg">Enter a valid email address</span>
           </div>
         </div>
 
-        <hr class="divider">
-        <div class="section-sub">Government-Issued ID</div>
-        <div class="section-sub-desc">Upload a clear photo or scan of your driver's license or state ID — both sides required.</div>
+        <div class="nav">
+          <span></span>
+          <button type="button" class="btn btn-primary" onclick="goNext(1)">
+            Continue
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
 
-        <div class="form-grid">
+    <!-- STEP 2: Documents -->
+    <div class="pane" id="pane-2">
+      <div class="card-header">
+        <h2>Identity Documents</h2>
+        <p>Upload your government-issued ID and the last 3 months of bank statements.</p>
+      </div>
+      <div class="card-body">
+
+        <div class="section-sub">Driver's License or State ID</div>
+        <div class="section-sub-desc">Upload a clear photo or scan of both sides.</div>
+
+        <div class="form-grid" style="margin-bottom:0">
           <div class="field" id="f-dl-front">
-            <label class="field-label">License — Front <span class="req">*</span></label>
+            <label class="field-label">Front <span class="req">*</span></label>
             <div class="upload-box" id="ub-dl-front" onclick="document.getElementById('dl-front').click()">
               <input type="file" id="dl-front" name="fi-file-dl_front" accept="image/*,.pdf" style="display:none" onchange="handleUpload(this,'ub-dl-front','dl-front-preview','front')">
               <div class="upload-inner" id="dl-front-preview">
                 <div class="upload-icon-wrap">🪪</div>
                 <span class="upload-label">Upload front</span>
-                <span class="upload-sub">JPG, PNG or PDF · max 10 MB</span>
+                <span class="upload-sub">JPG, PNG or PDF · 10 MB max</span>
               </div>
             </div>
             <span class="err-msg">Required</span>
           </div>
           <div class="field" id="f-dl-back">
-            <label class="field-label">License — Back <span class="req">*</span></label>
+            <label class="field-label">Back <span class="req">*</span></label>
             <div class="upload-box" id="ub-dl-back" onclick="document.getElementById('dl-back').click()">
               <input type="file" id="dl-back" name="fi-file-dl_back" accept="image/*,.pdf" style="display:none" onchange="handleUpload(this,'ub-dl-back','dl-back-preview','back')">
               <div class="upload-inner" id="dl-back-preview">
                 <div class="upload-icon-wrap">🪪</div>
                 <span class="upload-label">Upload back</span>
-                <span class="upload-sub">JPG, PNG or PDF · max 10 MB</span>
+                <span class="upload-sub">JPG, PNG or PDF · 10 MB max</span>
               </div>
             </div>
             <span class="err-msg">Required</span>
           </div>
         </div>
 
-        <div class="nav">
-          <button type="button" class="btn btn-ghost" onclick="goBack(2)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 3L5 7l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
-          <button type="button" class="btn btn-primary" onclick="goNext(2)">Continue <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
-      </div>
-    </div>
-
-    <!-- STEP 3 -->
-    <div class="pane" id="pane-3">
-      <div class="card-header">
-        <h2>Bank Account & Statements</h2>
-        <p>Settlement funds will be deposited to this account within 1–2 business days.</p>
-      </div>
-      <div class="card-body">
-        <div class="info-box">
-          <span class="info-icon">🏦</span>
-          <div>
-            <strong>Business accounts recommended</strong>
-            A dedicated business checking account helps separate personal and business finances. Personal accounts are accepted for sole proprietors.
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div class="field full" id="f-bank-name">
-            <label class="field-label">Bank Name <span class="req">*</span></label>
-            <input type="text" id="bank-name" name="fi-text-bank_name" placeholder="Chase Bank">
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field full" id="f-account-name">
-            <label class="field-label">Account Holder Name <span class="req">*</span></label>
-            <input type="text" id="account-name" name="fi-text-account_holder" placeholder="Acme Inc.">
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-account-type">
-            <label class="field-label">Account Type <span class="req">*</span></label>
-            <select id="account-type" name="fi-select-account_type">
-              <option value="">Select type…</option>
-              <option>Business Checking</option><option>Business Savings</option>
-              <option>Personal Checking</option><option>Personal Savings</option>
-            </select>
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-routing">
-            <label class="field-label">Routing Number <span class="req">*</span></label>
-            <div class="masked-wrap">
-              <input type="password" id="routing" name="fi-text-routing_number" placeholder="•••••••••" maxlength="9" inputmode="numeric">
-              <button class="toggle-vis" onclick="toggleVis('routing')" tabindex="-1" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3C4.5 3 1.5 8 1.5 8s3 5 6.5 5 6.5-5 6.5-5-3-5-6.5-5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg></button>
-            </div>
-            <span class="hint">9-digit ABA routing number</span>
-            <span class="err-msg">Enter your 9-digit routing number</span>
-          </div>
-          <div class="field" id="f-account-num">
-            <label class="field-label">Account Number <span class="req">*</span></label>
-            <div class="masked-wrap">
-              <input type="password" id="account-num" name="fi-text-account_number" placeholder="••••••••••••" maxlength="17" inputmode="numeric">
-              <button class="toggle-vis" onclick="toggleVis('account-num')" tabindex="-1" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3C4.5 3 1.5 8 1.5 8s3 5 6.5 5 6.5-5 6.5-5-3-5-6.5-5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg></button>
-            </div>
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-account-num2">
-            <label class="field-label">Confirm Account Number <span class="req">*</span></label>
-            <div class="masked-wrap">
-              <input type="password" id="account-num2" placeholder="••••••••••••" maxlength="17" inputmode="numeric">
-              <button class="toggle-vis" onclick="toggleVis('account-num2')" tabindex="-1" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3C4.5 3 1.5 8 1.5 8s3 5 6.5 5 6.5-5 6.5-5-3-5-6.5-5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/></svg></button>
-            </div>
-            <span class="err-msg">Account numbers must match</span>
-          </div>
-        </div>
-
         <hr class="divider">
+
         <div class="section-sub">Bank Statements</div>
-        <div class="section-sub-desc">Upload your last 3 months of business bank statements. Multiple files or one combined PDF are both accepted.</div>
+        <div class="section-sub-desc">Upload your last 3 months of statements. Multiple files or a single combined PDF are both accepted.</div>
 
         <div class="field" id="f-bank-stmt">
           <label class="field-label">Bank Statements — Last 3 Months <span class="req">*</span></label>
@@ -1099,160 +437,39 @@
             <div class="upload-inner" id="bank-stmt-preview">
               <div class="upload-icon-wrap">📄</div>
               <span class="upload-label">Upload statements</span>
-              <span class="upload-sub">PDF or images · up to 10 MB · multiple files allowed</span>
+              <span class="upload-sub">PDF or images · up to 10 MB each · multiple files OK</span>
             </div>
           </div>
           <span class="err-msg">Please upload at least one statement</span>
         </div>
 
-        <div class="nav">
-          <button type="button" class="btn btn-ghost" onclick="goBack(3)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 3L5 7l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
-          <button type="button" class="btn btn-primary" onclick="goNext(3)">Continue <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
-      </div>
-    </div>
+        <hr class="divider">
 
-    <!-- STEP 4 -->
-    <div class="pane" id="pane-4">
-      <div class="card-header">
-        <h2>Processing Details</h2>
-        <p>Help us set appropriate volume limits and risk parameters for your account.</p>
-      </div>
-      <div class="card-body">
-        <div class="form-grid">
-          <div class="field" id="f-monthly-volume">
-            <label class="field-label">Estimated Monthly Volume <span class="req">*</span></label>
-            <select id="monthly-volume" name="fi-select-monthly_volume">
-              <option value="">Select range…</option>
-              <option>Under $5,000</option><option>$5,000 – $25,000</option>
-              <option>$25,000 – $100,000</option><option>$100,000 – $500,000</option>
-              <option>$500,000 – $1M</option><option>Over $1M</option>
-            </select>
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-avg-ticket">
-            <label class="field-label">Average Transaction Size <span class="req">*</span></label>
-            <select id="avg-ticket" name="fi-select-avg_ticket">
-              <option value="">Select range…</option>
-              <option>Under $25</option><option>$25 – $100</option>
-              <option>$100 – $500</option><option>$500 – $2,000</option><option>Over $2,000</option>
-            </select>
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-highest-ticket">
-            <label class="field-label">Highest Single Transaction <span class="req">*</span></label>
-            <input type="number" id="highest-ticket" name="fi-number-highest_ticket" placeholder="500">
-            <span class="err-msg">Required</span>
-          </div>
-          <div class="field" id="f-years-in-biz">
-            <label class="field-label">Years in Business <span class="req">*</span></label>
-            <select id="years-in-biz" name="fi-select-years_in_business">
-              <option value="">Select…</option>
-              <option>Less than 1 year</option><option>1–2 years</option>
-              <option>3–5 years</option><option>6–10 years</option><option>Over 10 years</option>
-            </select>
-            <span class="err-msg">Required</span>
-          </div>
-
-          <div class="field full">
-            <label class="field-label">Accepted Payment Methods <span class="req">*</span></label>
-            <div class="check-group" id="payment-methods">
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-payment_methods[]" value="Visa"><span class="pill-check"></span> Visa</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-payment_methods[]" value="Mastercard"><span class="pill-check"></span> Mastercard</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-payment_methods[]" value="Amex"><span class="pill-check"></span> Amex</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-payment_methods[]" value="Discover"><span class="pill-check"></span> Discover</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-payment_methods[]" value="Apple Pay"><span class="pill-check"></span> Apple Pay</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-payment_methods[]" value="Google Pay"><span class="pill-check"></span> Google Pay</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-payment_methods[]" value="ACH"><span class="pill-check"></span> ACH / Bank Transfer</label>
-            </div>
-            <span id="payment-err" class="err-msg" style="display:none">Select at least one payment method</span>
-          </div>
-
-          <div class="field full">
-            <label class="field-label">Sales Channels <span class="req">*</span></label>
-            <div class="check-group" id="channels">
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-sales_channels[]" value="Online"><span class="pill-check"></span> Online / eCommerce</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-sales_channels[]" value="In-person"><span class="pill-check"></span> In-Person / POS</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-sales_channels[]" value="Mobile"><span class="pill-check"></span> Mobile App</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-sales_channels[]" value="Phone/mail"><span class="pill-check"></span> Phone / Mail Order</label>
-              <label class="check-pill" onclick="togglePill(this)"><input type="checkbox" name="fi-checkbox-sales_channels[]" value="Subscription"><span class="pill-check"></span> Recurring / Subscription</label>
-            </div>
-            <span id="channel-err" class="err-msg" style="display:none">Select at least one channel</span>
-          </div>
-
-          <div class="field">
-            <label class="field-label">Previous Processor</label>
-            <select id="prev-processor" name="fi-select-prev_processor">
-              <option value="">None / First time</option>
-              <option>Shopify Payments</option><option>Stripe</option><option>Square</option>
-              <option>PayPal</option><option>Braintree</option><option>First Data</option>
-              <option>WorldPay</option><option>Other</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label class="field-label">Prior Chargeback Rate</label>
-            <select id="chargeback" name="fi-select-chargeback_rate">
-              <option value="">N/A</option>
-              <option>Under 0.5%</option><option>0.5% – 1%</option><option>Over 1%</option>
-            </select>
-          </div>
-
-          <div class="field full" id="f-terminated">
-            <label class="field-label">Has your account ever been terminated or placed on the MATCH list? <span class="req">*</span></label>
-            <select id="terminated" name="fi-select-terminated">
-              <option value="">Select…</option>
-              <option value="no">No</option>
-              <option value="yes">Yes — I will explain in comments</option>
-            </select>
-            <span class="err-msg">Required</span>
-          </div>
-
-          <div class="field full">
-            <label class="field-label">Additional Comments <span class="opt">(optional)</span></label>
-            <textarea id="comments" name="fi-text-comments" placeholder="Anything else we should know about your business or processing history…"></textarea>
-          </div>
-        </div>
-
-        <div class="nav">
-          <button type="button" class="btn btn-ghost" onclick="goBack(4)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 3L5 7l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
-          <button type="button" class="btn btn-primary" onclick="goNext(4)">Review Application <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
-      </div>
-    </div>
-
-    <!-- STEP 5 -->
-    <div class="pane" id="pane-5">
-      <div class="card-header">
-        <h2>Review & Submit</h2>
-        <p>Confirm your details before submitting. Our team will respond within 1–2 business days.</p>
-      </div>
-      <div class="card-body">
-        <div id="review-content"></div>
-
-        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:4px">
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:4px">
           <label class="agreement" id="terms-label" onclick="toggleAgreement(this,'terms')">
             <span class="agreement-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <input type="checkbox" id="terms" name="fi-checkbox-terms_agreed">
-            <span class="agreement-text">I agree to the <a href="#" onclick="return false">Terms of Service</a>, <a href="#" onclick="return false">Privacy Policy</a>, and <a href="#" onclick="return false">Card Network Rules</a>.</span>
+            <span class="agreement-text">I agree to the <a href="#" onclick="return false">Terms of Service</a> and <a href="#" onclick="return false">Privacy Policy</a>.</span>
           </label>
-          <span id="terms-err" class="err-msg" style="display:none">You must agree to the terms to continue</span>
+          <span id="terms-err" class="err-msg" style="display:none">You must agree to continue</span>
 
           <label class="agreement" id="certify-label" onclick="toggleAgreement(this,'certify')">
             <span class="agreement-box"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <input type="checkbox" id="certify" name="fi-checkbox-certified">
-            <span class="agreement-text">I certify that all information provided is accurate and complete, and that I am authorized to submit this application on behalf of the business.</span>
+            <span class="agreement-text">I certify that the information and documents I am submitting are accurate and belong to me.</span>
           </label>
         </div>
 
         <div class="nav">
-          <button type="button" class="btn btn-ghost" onclick="goBack(5)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 3L5 7l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Back</button>
-          <button type="button" class="btn btn-success" onclick="submitForm()">Submit Application</button>
+          <button type="button" class="btn btn-ghost" onclick="goBack(2)">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 3L5 7l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Back
+          </button>
+          <button type="button" class="btn btn-submit" id="submit-btn" onclick="submitForm()">Submit</button>
         </div>
 
         <div class="secure-row">
           <span class="secure-item"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1.5" y="5" width="9" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 5V3.5a2 2 0 014 0V5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> 256-bit SSL</span>
-          <span class="secure-item"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1l1.2 3.6H11l-3 2.2 1.1 3.6L6 8.2l-3.1 2.2 1.1-3.6-3-2.2h3.8z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg> PCI DSS Level 1</span>
           <span class="secure-item"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1.5L2 3v4c0 2 1.8 3.8 4 4.5 2.2-.7 4-2.5 4-4.5V3L6 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg> Bank-level security</span>
         </div>
         <div id="submit-error" class="error-banner"></div>
@@ -1263,12 +480,10 @@
     <div class="pane" id="pane-success">
       <div class="success-screen">
         <div class="success-anim">✓</div>
-        <h2>Application Submitted</h2>
-        <p class="lead">Thank you! Your application is under review. Our underwriting team will reach out within <strong>1–2 business days</strong>.</p>
-
+        <h2>Verification Submitted</h2>
+        <p class="lead">Your identity documents are under review. We'll reach out within <strong>1–2 business days</strong>.</p>
         <div class="success-summary" id="success-summary"></div>
-
-        <p class="success-note">A confirmation has been sent to <strong id="confirm-email"></strong>. We may request additional documents during review.</p>
+        <p class="success-note">A confirmation has been sent to <strong id="confirm-email"></strong>.</p>
       </div>
     </div>
 
@@ -1296,16 +511,15 @@
     if (file.type.startsWith('image/') && count === 1) {
       const reader = new FileReader();
       reader.onload = e => {
-        preview.innerHTML = `<img src="${e.target.result}" style="max-height:70px;max-width:100%;border-radius:5px;object-fit:cover"><span class="upload-filename" style="margin-top:4px">${file.name}</span>`;
+        preview.innerHTML = `<img src="${e.target.result}" style="max-height:60px;max-width:100%;border-radius:5px;object-fit:cover"><span class="upload-filename" style="margin-top:4px">${file.name}</span>`;
       };
       reader.readAsDataURL(file);
     } else {
-      preview.innerHTML = `<div class="upload-icon-wrap" style="background:rgba(0,184,122,0.12)">✅</div><span class="upload-filename">${count > 1 ? count + ' files selected' : file.name}</span><span class="upload-sub">${count > 1 ? names.slice(0,60) + (names.length>60?'…':'') : (file.size/1024).toFixed(0)+' KB'}</span>`;
+      const icons = { front:'🪪', back:'🪪', statements:'📄' };
+      preview.innerHTML = `<div class="upload-icon-wrap" style="background:rgba(0,184,122,0.12)">${icons[side]||'✅'}</div><span class="upload-filename">${count > 1 ? count + ' files selected' : file.name}</span><span class="upload-sub">${count > 1 ? names.slice(0,55)+(names.length>55?'…':'') : (file.size/1024).toFixed(0)+' KB'}</span>`;
     }
     const btn = document.createElement('button');
-    btn.className = 'upload-remove';
-    btn.textContent = '✕';
-    btn.type = 'button';
+    btn.className = 'upload-remove'; btn.textContent = '✕'; btn.type = 'button';
     btn.onclick = ev => { ev.stopPropagation(); clearUpload(input, boxId, previewId, side); };
     box.querySelectorAll('.upload-remove').forEach(b => b.remove());
     box.appendChild(btn);
@@ -1316,37 +530,28 @@
     const box = document.getElementById(boxId);
     box.classList.remove('uploaded');
     box.querySelectorAll('.upload-remove').forEach(b => b.remove());
-    const icons = { front: '🪪', back: '🪪', statements: '📄' };
-    const labels = { front: 'Upload front', back: 'Upload back', statements: 'Upload statements' };
-    const subs = { front: 'JPG, PNG or PDF · max 10 MB', back: 'JPG, PNG or PDF · max 10 MB', statements: 'PDF or images · up to 10 MB · multiple files allowed' };
-    document.getElementById(previewId).innerHTML = `<div class="upload-icon-wrap">${icons[side]||'📄'}</div><span class="upload-label">${labels[side]||'Upload file'}</span><span class="upload-sub">${subs[side]||''}</span>`;
+    const icons = { front:'🪪', back:'🪪', statements:'📄' };
+    const labels = { front:'Upload front', back:'Upload back', statements:'Upload statements' };
+    const subs = { front:'JPG, PNG or PDF · 10 MB max', back:'JPG, PNG or PDF · 10 MB max', statements:'PDF or images · up to 10 MB each · multiple files OK' };
+    document.getElementById(previewId).innerHTML = `<div class="upload-icon-wrap">${icons[side]||'📄'}</div><span class="upload-label">${labels[side]||'Upload'}</span><span class="upload-sub">${subs[side]||''}</span>`;
   }
 
   function formatPhone(el) {
-    let d = el.value.replace(/\D/g, '');
+    let d = el.value.replace(/\D/g,'');
     if (d.startsWith('1') && d.length === 11) d = d.slice(1);
     el.dataset.e164 = d.length === 10 ? '+1' + d : '';
   }
 
   function formatSSN(el) {
-    let v = el.value.replace(/\D/g, '').substring(0, 9);
-    if (v.length > 5) v = v.slice(0,3) + '-' + v.slice(3,5) + '-' + v.slice(5);
-    else if (v.length > 3) v = v.slice(0,3) + '-' + v.slice(3);
+    let v = el.value.replace(/\D/g,'').substring(0,9);
+    if (v.length > 5) v = v.slice(0,3)+'-'+v.slice(3,5)+'-'+v.slice(5);
+    else if (v.length > 3) v = v.slice(0,3)+'-'+v.slice(3);
     el.value = v;
   }
 
   function toggleVis(id) {
     const el = document.getElementById(id);
     el.type = el.type === 'password' ? 'text' : 'password';
-  }
-
-  function togglePill(label) {
-    const cb = label.querySelector('input[type=checkbox]');
-    cb.checked = !cb.checked;
-    label.classList.toggle('on', cb.checked);
-    const dot = label.querySelector('.pill-check');
-    dot.textContent = cb.checked ? '✓' : '';
-    return false;
   }
 
   function toggleAgreement(label, id) {
@@ -1356,56 +561,30 @@
   }
 
   function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
-
-  function setErr(fieldId, show) {
-    const f = document.getElementById('f-' + fieldId);
-    if (f) f.classList.toggle('show-err', show);
-  }
+  function setErr(fieldId, show) { const f = document.getElementById('f-'+fieldId); if (f) f.classList.toggle('show-err', show); }
 
   function validateStep(step) {
     let ok = true;
     if (step === 1) {
-      [['legal-name', val('legal-name')===''], ['biz-type', val('biz-type')===''], ['ein', val('ein')===''],
-       ['website', !/^https?:\/\/.+/.test(val('website'))], ['biz-addr', val('biz-addr')===''],
-       ['city', val('city')===''], ['zip', val('zip')===''], ['phone', val('phone')===''],
-       ['desc', val('desc')===''], ['mcc', val('mcc')==='']
+      const ssnRaw = val('ssn').replace(/\D/g,'');
+      [['first', val('first')===''], ['last', val('last')===''], ['dob', val('dob')===''],
+       ['ssn', ssnRaw.length !== 9], ['address', val('address')===''],
+       ['city', val('city')===''], ['zip', val('zip')===''],
+       ['phone', val('phone')===''], ['email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))]
       ].forEach(([id, bad]) => { setErr(id, bad); if (bad) ok = false; });
     }
     if (step === 2) {
-      const ssnRaw = val('ssn').replace(/\D/g,'');
-      [['first', val('first')===''], ['last', val('last')===''], ['owner-title', val('owner-title')===''],
-       ['ownership', val('ownership')===''||+val('ownership')<0||+val('ownership')>100],
-       ['dob', val('dob')===''], ['owner-addr', val('owner-addr')===''],
-       ['owner-city', val('owner-city')===''], ['owner-zip', val('owner-zip')===''],
-       ['ssn', ssnRaw.length !== 9],
-       ['owner-email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('owner-email'))]
-      ].forEach(([id, bad]) => { setErr(id, bad); if (bad) ok = false; });
-    }
-    if (step === 3) {
-      const match = val('account-num') === val('account-num2');
+      const frontOk = document.getElementById('dl-front').files.length > 0;
+      const backOk = document.getElementById('dl-back').files.length > 0;
       const stmtOk = document.getElementById('bank-stmt').files.length > 0;
-      [['bank-name', val('bank-name')===''], ['account-name', val('account-name')===''],
-       ['account-type', val('account-type')===''], ['routing', !/^\d{9}$/.test(val('routing'))],
-       ['account-num', val('account-num')===''],
-       ['account-num2', !match||val('account-num2')===''],
-       ['bank-stmt', !stmtOk]
-      ].forEach(([id, bad]) => { setErr(id, bad); if (bad) ok = false; });
-    }
-    if (step === 4) {
-      const pmOk = document.querySelectorAll('#payment-methods input:checked').length > 0;
-      const chOk = document.querySelectorAll('#channels input:checked').length > 0;
-      document.getElementById('payment-err').style.display = pmOk ? 'none' : 'flex';
-      document.getElementById('channel-err').style.display = chOk ? 'none' : 'flex';
-      if (!pmOk||!chOk) ok = false;
-      [['monthly-volume', val('monthly-volume')===''], ['avg-ticket', val('avg-ticket')===''],
-       ['highest-ticket', val('highest-ticket')===''], ['years-in-biz', val('years-in-biz')===''],
-       ['terminated', val('terminated')==='']
-      ].forEach(([id, bad]) => { setErr(id, bad); if (bad) ok = false; });
+      setErr('dl-front', !frontOk); if (!frontOk) ok = false;
+      setErr('dl-back', !backOk); if (!backOk) ok = false;
+      setErr('bank-stmt', !stmtOk); if (!stmtOk) ok = false;
     }
     return ok;
   }
 
-  function goNext(step) { if (!validateStep(step)) return; if (step===4) buildReview(); setStep(step+1); }
+  function goNext(step) { if (!validateStep(step)) return; setStep(step+1); }
   function goBack(step) { setStep(step-1); }
 
   function setStep(n) {
@@ -1422,37 +601,17 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function checkedVals(groupId) {
-    return Array.from(document.querySelectorAll('#'+groupId+' input:checked')).map(i=>i.value).join(', ');
-  }
-
-  function buildReview() {
-    const rows = [
-      ['Business', val('legal-name')], ['Type', val('biz-type')],
-      ['Website', val('website')], ['Category', val('mcc')],
-      ['Owner', val('first')+' '+val('last')], ['Title', val('owner-title')],
-      ['Ownership', val('ownership')+'%'], ['Email', val('owner-email')],
-      ['Bank', val('bank-name')], ['Account Type', val('account-type')],
-      ['Monthly Volume', val('monthly-volume')], ['Avg Transaction', val('avg-ticket')],
-      ['Payment Methods', checkedVals('payment-methods')], ['Sales Channels', checkedVals('channels')],
-    ];
-    document.getElementById('review-content').innerHTML =
-      `<div class="review-grid">${rows.map(([k,v]) =>
-        `<div class="review-row"><span class="review-key">${k}</span><span class="review-val">${v||'—'}</span></div>`
-      ).join('')}</div>`;
-  }
-
   function submitForm() {
     const termsOk = document.getElementById('terms').checked;
     const certifyOk = document.getElementById('certify').checked;
     document.getElementById('terms-err').style.display = termsOk ? 'none' : 'flex';
     if (!termsOk || !certifyOk) return;
+    if (!validateStep(2)) return;
     if (submitting) return;
     submitting = true;
 
-    const btn = document.querySelector('.btn-success');
-    btn.textContent = 'Submitting…';
-    btn.disabled = true;
+    const btn = document.getElementById('submit-btn');
+    btn.textContent = 'Submitting…'; btn.disabled = true;
     document.getElementById('submit-error').style.display = 'none';
 
     const phoneEl = document.getElementById('phone');
@@ -1460,59 +619,40 @@
     if (d.length===10) phoneEl.value = '+1'+d;
     else if (d.length===11 && d.startsWith('1')) phoneEl.value = '+'+d;
 
-    const form = document.getElementById('merchant-form');
+    const form = document.getElementById('kyc-form');
 
-    // For each file input, disable the original and inject one <input type="file"> per
-    // file — giving each its own multipart part. This ensures (1) display:none inputs
-    // inside hidden panes are always included, and (2) every file in a multi-file field
-    // arrives as a separate submission entry the backend can iterate over.
+    // Inject one <input type="file"> per file so every file is a separate multipart part
     const FILE_FIELDS = [
-      { id: 'dl-front',   name: 'fi-file-dl_front' },
-      { id: 'dl-back',    name: 'fi-file-dl_back' },
-      { id: 'bank-stmt',  name: 'fi-file-bank_statements' }
+      { id: 'dl-front',  name: 'fi-file-dl_front' },
+      { id: 'dl-back',   name: 'fi-file-dl_back' },
+      { id: 'bank-stmt', name: 'fi-file-bank_statements' }
     ];
-
-    const injected = [];
-    const restored = [];
-
+    const injected = [], restored = [];
     FILE_FIELDS.forEach(({ id, name }) => {
       const orig = document.getElementById(id);
       if (!orig || !orig.files.length) return;
-      orig.disabled = true;
-      restored.push(orig);
+      orig.disabled = true; restored.push(orig);
       Array.from(orig.files).forEach(file => {
-        const dt = new DataTransfer();
-        dt.items.add(file);
+        const dt = new DataTransfer(); dt.items.add(file);
         const inp = document.createElement('input');
-        inp.type = 'file';
-        inp.name = name;
-        inp.style.display = 'none';
+        inp.type = 'file'; inp.name = name; inp.style.display = 'none';
         Object.defineProperty(inp, 'files', { value: dt.files, configurable: true });
-        form.appendChild(inp);
-        injected.push(inp);
+        form.appendChild(inp); injected.push(inp);
       });
     });
 
     form.target = 'submit-sink';
     form.submit();
     form.target = '';
-
-    // Restore originals and remove injected inputs after submit kicks off
     restored.forEach(inp => { inp.disabled = false; });
     injected.forEach(inp => inp.remove());
 
-    showSuccess();
-  }
-
-  function showSuccess(hashId) {
-    const rows = hashId ? `<div class="summary-row"><span>Reference ID</span><span>${hashId}</span></div>` : '';
     document.getElementById('success-summary').innerHTML = `
-      ${rows}
-      <div class="summary-row"><span>Business</span><span>${val('legal-name')}</span></div>
+      <div class="summary-row"><span>Name</span><span>${val('first')} ${val('last')}</span></div>
       <div class="summary-row"><span>Submitted</span><span>${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span></div>
       <div class="summary-row"><span>Status</span><span style="color:var(--success);font-weight:700">Under Review</span></div>
     `;
-    document.getElementById('confirm-email').textContent = val('owner-email');
+    document.getElementById('confirm-email').textContent = val('email');
     document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
     document.getElementById('stepper').style.display = 'none';
     document.getElementById('pane-success').classList.add('active');
