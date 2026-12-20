@@ -672,8 +672,10 @@
       const res = await fetch('https://forminit.com/f/2dxw10irq12', {
         method: 'POST',
         body: fd,
+        redirect: 'manual',
       });
-      ok = res.ok || res.status === 302;
+      // Success = 302 redirect to thank-you (opaqueredirect) or any 2xx
+      ok = res.ok || res.type === 'opaqueredirect';
     } catch (e) {
       console.error('Submission error:', e);
     }
