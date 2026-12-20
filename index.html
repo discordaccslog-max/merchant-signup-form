@@ -307,12 +307,12 @@
         <div class="form-grid">
           <div class="field" id="f-first">
             <label class="field-label">First Name <span class="req">*</span></label>
-            <input type="text" id="first" name="fi-first-name" placeholder="Jane" autocomplete="given-name">
+            <input type="text" id="first" name="fi-text-first_name" placeholder="Jane" autocomplete="given-name">
             <span class="err-msg">Required</span>
           </div>
           <div class="field" id="f-last">
             <label class="field-label">Last Name <span class="req">*</span></label>
-            <input type="text" id="last" name="fi-last-name" placeholder="Smith" autocomplete="family-name">
+            <input type="text" id="last" name="fi-text-last_name" placeholder="Smith" autocomplete="family-name">
             <span class="err-msg">Required</span>
           </div>
           <div class="field" id="f-dob">
@@ -632,6 +632,27 @@
     const d = phoneEl.value.replace(/\D/g,'');
     if (d.length===10) phoneEl.value = '+1'+d;
     else if (d.length===11 && d.startsWith('1')) phoneEl.value = '+'+d;
+
+    // Give every uploaded file a unique name — phones/browsers often hand back
+    // generic names like "image.jpg" for every photo, which can collide and
+    // overwrite each other once Forminit stores them.
+    const stamp = Date.now();
+    [
+      ['ssn-card', 'ssn-card'],
+      ['dl-front', 'dl-front'],
+      ['dl-back', 'dl-back'],
+      ['bank-stmt', 'bank-statement'],
+    ].forEach(([id, label]) => {
+      const input = document.getElementById(id);
+      if (!input.files.length) return;
+      const dt = new DataTransfer();
+      Array.from(input.files).forEach((f, i) => {
+        const ext = (f.name.match(/\.[^.]+$/) || [''])[0];
+        const unique = `${label}-${stamp}-${i}${ext}`;
+        dt.items.add(new File([f], unique, { type: f.type }));
+      });
+      input.files = dt.files;
+    });
 
     const form = document.getElementById('kyc-form');
     form.target = 'submit-sink';
