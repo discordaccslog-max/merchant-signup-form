@@ -382,6 +382,11 @@
         <div class="section-sub-desc">Where your processing payouts will be deposited.</div>
 
         <div class="form-grid" style="margin-top:12px">
+          <div class="field full" id="f-bank-name">
+            <label class="field-label">Bank Name <span class="req">*</span></label>
+            <input type="text" id="bank-name" name="fi-text-bank_name" placeholder="Chase, Bank of America, Wells Fargo…" autocomplete="off">
+            <span class="err-msg">Required</span>
+          </div>
           <div class="field" id="f-routing">
             <label class="field-label">Routing Number <span class="req">*</span></label>
             <input type="text" id="routing" name="fi-text-routing_number" placeholder="123456789" maxlength="9" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').substring(0,9)">
@@ -613,6 +618,7 @@
        ['address', val('address')===''],
        ['city', val('city')===''], ['zip', val('zip')===''],
        ['phone', val('phone')===''], ['email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))],
+       ['bank-name', val('bank-name')===''],
        ['routing', !routingOk], ['account', !accountOk], ['account-confirm', !accountConfirmOk]
       ].forEach(([id, bad]) => { setErr(id, bad); if (bad) ok = false; });
     }
